@@ -61,10 +61,15 @@ test('SEO, published pages, listing, internal product enquiries and course broch
   const home = await visit('/').expect(200)
   assert.match(home.text, /application\/ld\+json/)
   assert.match(home.text, /rel="canonical"/)
+  assert.match(
+    home.text.split('</head>')[0],
+    /<meta name="google-site-verification" content="[^"]+">/,
+  )
   assert.match(home.text, /Divine Kalptaru/)
   assert.match(home.text, /As a yoga instructor/)
   assert.doesNotMatch(home.text, /crafrweb|Rishav Rana|Mayank Rana/)
   const { text } = await visit('/products').expect(200)
+  assert.doesNotMatch(text, /google-site-verification/)
   const work = text.split('<main>')[1].split('</main>')[0]
   assert.equal((work.match(/<article/g) || []).length, 5)
   const links = [...work.matchAll(/<a [^>]*href="([^"]+)"/g)]

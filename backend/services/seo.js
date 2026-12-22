@@ -162,6 +162,9 @@ export function head(d, base) {
     escapeHTML(title) +
     '</title>' +
     meta('description', desc) +
+    (path === '/' && base === 'https://crafweb.com'
+      ? meta('google-site-verification', 'WIUDk91ZjnMF0sIoxM-4imjplDN6ndqvFhaZSHk1R4s')
+      : '') +
     (missing
       ? meta('robots', 'noindex')
       : '<link rel="canonical" href="' + escapeHTML(url) + '">') +

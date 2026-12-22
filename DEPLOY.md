@@ -14,7 +14,7 @@ The existing Netlify project hosts the custom domain and static files. Dynamic r
 
 - Keep the existing domain and production branch main. Use the repository root. The production build runs npm run build:netlify and publishes dist/public.
 - BACKEND_URL is the stable Vercel production origin including https and without /api. It is public. Database credentials belong only on the backend.
-- The migration build can serve the previous static site while BACKEND_URL is missing. Once configured, it checks the API and homepage and generates the proxy rules. No SPA fallback should point at index.html in the new deployment.
+- The build reads the public BACKEND_URL from netlify.toml. It checks the API and homepage before generating the proxy rules. No SPA fallback should point at index.html in the new deployment.
 - Verify /, /api/health, /admin, /products, /sitemap.xml and /brochure/mern-stack.pdf after publishing. Check a sign-in and a form submission on the custom domain. The upload limit is 4 MB.
 - If both hosts build from the same push, verify their commit IDs match. To roll back, restore the previous matching deployments on both hosts. A deploy rollback does not restore database contents.
 - Rate limits in Express use instance memory and may group users behind the same proxy. Use a trusted edge or shared limiter for higher traffic.

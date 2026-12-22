@@ -1,21 +1,8 @@
 [build]
-  command = """
-    set -eu
-    if [ -n "${BACKEND_URL:-}" ]; then
-      npm run build:netlify
-    else
-      echo "Serving the previous static site while Vercel is being connected"
-      previous=fd34690197b534e5d783385c7ef3d6d23b6cff57
-      git cat-file -e "$previous^{commit}" || git fetch --no-tags --depth=1 origin "$previous"
-      work=$(mktemp -d)
-      git archive "$previous" | tar -x -C "$work"
-      (cd "$work" && npm ci --include=dev --no-audit --no-fund && npm run build)
-      mkdir -p dist/public
-      cp -R "$work/dist/." dist/public/
-    fi
-  """
+  command = "npm run build:netlify"
   publish = "dist/public"
 
 [build.environment]
   NODE_VERSION = "24"
   NPM_FLAGS = "--include=dev"
+BACKEND_URL = "https://crafweb-backend.vercel.app"

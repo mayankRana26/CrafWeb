@@ -1,0 +1,240 @@
+import test, { before, after } from 'node:test'
+import assert from 'node:assert/strict'
+import mongoose from 'mongoose'
+import { randomUUID } from 'node:crypto'
+import request from 'supertest'
+import app from '../backend/app.js'
+import { connect } from '../backend/db.js'
+import { setAdmin } from '../backend/controllers/auth.controller.js'
+import { models } from '../backend/models/index.js'
+import { resources } from '../shared/resources.js'
+import { seed } from '../backend/services/seed.js'
+const agent = request.agent(app)
+const login = { email: 'owner@example.org', password: randomUUID() }
+const visit = (path) => request(app).get(path)
+const write = (path, data, method = 'post') =>
+  agent[method]('/api/' + path)
+    .set('X-CrafWeb', '1')
+    .send(data)
+const person = {
+  name: 'Test Visitor',
+  phone: '+91 9000000001',
+  email: 'visitor@example.org',
+  consent: true,
+}
+const admin = (path, data, method) => write('admin/' + path, data, method)
+const list = (path) =>
+  agent
+    .get('/api/admin/' + path)
+    .expect(200)
+    .then((r) => r.body)
+const change = (path, data) => admin(path, data, 'patch')
+const remove = (path) => admin(path, undefined, 'delete')
+const db = 'cw_test_' + randomUUID().replaceAll('-', '')
+before(async () => {
+  const raw = process.env.TEST_MONGODB_URI || 'mongodb://127.0.0.1:27017'
+  if (!/^mongodb:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/?$/.test(raw))
+    throw Error('Use a local test server without a database path.')
+  await connect(raw.replace(/\/$/, '') + '/' + db)
+  await setAdmin(login)
+  await write('auth/login', login).expect(200)
+})
+after(async () => {
+  if (mongoose.connection.name === db) await mongoose.connection.dropDatabase()
+  await mongoose.disconnect()
+})
+test('Admin routes require authentication and reject untrusted writes', async () => {
+  for (const k of Object.keys(resources))
+    await visit('/api/admin/' + k).expect(401)
+  await agent.post('/api/admin/leads').send({}).expect(403)
+  await admin('clients', { name: 'x', phone: '123' }).expect(400)
+  await admin('leads', {
+    ...person,
+    status: 'New',
+    interest: 'Quote',
+    history: [],
+  }).expect(400)
+  await agent.get('/api/auth/me').expect(200)
+})
+test('SEO, published pages, listing, non-interactive work and course brochure', async () => {
+  await seed()
+  const home = await visit('/').expect(200)
+  assert.match(home.text, /application\/ld\+json/)
+  assert.match(home.text, /rel="canonical"/)
+  assert.match(home.text, /Divine Kalptaru/)
+  assert.match(home.text, /As a yoga instructor/)
+  assert.doesNotMatch(home.text, /crafrweb|Rishav Rana|Mayank Rana/)
+  const { text } = await visit('/products').expect(200)
+  const work = text.split('<main>')[1].split('</main>')[0]
+  assert.equal((work.match(/<article/g) || []).length, 5)
+  assert.doesNotMatch(work, /<a |<button|onclick/i)
+  assert.match(work, /Kridha Tour and Travels/)
+  assert.equal((await list('courses')).total, 4)
+  const page = await visit('/academy/mern-stack').expect(200)
+  assert.match(page.text, /"@type":"Course"/)
+  await visit('/brochure/mern-stack.pdf')
+    .expect('Content-Type', /pdf/)
+    .expect(200)
+  await visit('/projects').expect(301).expect('Location', '/products')
+  await visit('/nonexistent').expect(404)
+  const robots = await visit('/robots.txt')
+  assert.match(robots.text, /sitemap.xml/)
+  const { text: xml } = await visit('/sitemap.xml')
+  assert.match(xml, /academy\/data-science/)
+  assert.doesNotMatch(xml, /admin/)
+})
+test('Blog draft, publication, safe article HTML, update, public removal and sitemap', async () => {
+  const blog = {
+    title: 'Learning to code',
+    category: 'Studio',
+    author: 'Team',
+    summary: 'A practical guide',
+    content:
+      '## First lesson\n\n**Welcome**\n\n<script>window.bad=true</script>',
+    slug: 'learning-to-code',
+    status: 'Draft',
+  }
+  const { body: b } = await admin('blogs', blog).expect(201)
+  const route = 'blogs/' + b._id,
+    link = '/blog/' + b.slug
+  await visit(link).expect(404)
+  assert.doesNotMatch((await visit('/blog')).text, /Learning to code/)
+  await admin('blogs', blog).expect(409)
+  await change(route, { status: 'Published' }).expect(200)
+  const page = await visit(link).expect(200)
+  assert.match(page.text, /<strong>Welcome<\/strong>/)
+  assert.doesNotMatch(page.text, /window.bad/)
+  for (const p of ['/', '/blog', '/sitemap.xml'])
+    assert.ok((await visit(p)).text.includes(link))
+  await change(route, { title: 'New headline' }).expect(200)
+  assert.match((await visit(link)).text, /New headline/)
+  await remove(route).expect(200)
+  await visit(link).expect(404)
+  assert.ok(!(await visit('/sitemap.xml')).text.includes(link))
+})
+test('Open, edit, apply, shortlist, close, expire and delete a job and application', async () => {
+  const job = {
+    title: 'Designer',
+    location: 'Srinagar',
+    type: 'Full-time',
+    summary: 'Design layouts',
+    requirements: 'Portfolio',
+    status: 'Draft',
+  }
+  const { body: r } = await admin('jobs', job).expect(201)
+  const path = 'jobs/' + r._id
+  const data = {
+    ...person,
+    jobId: r._id,
+    resume: 'https://example.org/folio',
+    status: 'Hired',
+  }
+  assert.doesNotMatch((await visit('/careers')).text, /Designer/)
+  await write('forms/applications', data).expect(409)
+  await change(path, { status: 'Open', title: 'UI Designer' }).expect(200)
+  assert.match((await visit('/careers')).text, /UI Designer/)
+  await write('forms/applications', { ...data, resume: 'bad' }).expect(400)
+  await write('forms/applications', data).expect(201)
+  const applicant = (await list('applications')).rows[0]
+  assert.equal(applicant.role, 'UI Designer')
+  assert.equal(applicant.status, 'New')
+  const id = 'applications/' + applicant._id
+  await change(id, { status: 'Shortlisted' }).expect(200)
+  assert.equal((await list(id)).status, 'Shortlisted')
+  await change(path, { status: 'Closed' }).expect(200)
+  await write('forms/applications', data).expect(409)
+  await change(path, { status: 'Open', deadline: '2020-10-31' }).expect(200)
+  await write('forms/applications', data).expect(409)
+  await remove(path).expect(200)
+  assert.equal((await list('applications')).total, 1)
+  await remove(id).expect(200)
+  assert.equal((await list('applications')).total, 0)
+})
+test('Leads, admissions, search, history, dashboard and version checks', async () => {
+  await write('forms/admissions', { ...person, course: 'fake' }).expect(400)
+  await write('forms/admissions', { ...person, course: 'mern-stack' }).expect(
+    201,
+  )
+  await write('forms/leads', {
+    ...person,
+    interest: 'Online store',
+    notes: 'untrusted',
+  }).expect(201)
+  const r = (await list('leads?q=store')).rows[0]
+  assert.equal(r.notes, undefined)
+  await change('leads/' + r._id, {
+    status: 'Contacted',
+    followUp: '2026-01-01',
+    notes: 'Discuss a demo',
+  }).expect(200)
+  await change('leads/' + r._id, { notes: 'overwrite' })
+    .set('If-Match', '0')
+    .expect(409)
+  assert.equal((await list('leads/' + r._id)).history.length, 2)
+  await admin('payments', {
+    name: 'Test',
+    amount: 3100,
+    reference: 'INV-01',
+    status: 'Received',
+  }).expect(201)
+  const o = await list('overview')
+  assert.equal(o.totals.Received, 3100)
+  assert.equal(o.counts.admissions, 1)
+  assert.equal(o.sales.length, 1)
+})
+test('Media stored as webp and settings can be updated', async () => {
+  const { body } = await agent
+    .post('/api/admin/media')
+    .set('X-CrafWeb', '1')
+    .set('Content-Type', 'image/webp')
+    .send(
+      (await import('node:fs')).readFileSync('frontend/public/knot-small.webp'),
+    )
+    .expect(201)
+  await visit(body.url).expect(200).expect('Content-Type', /webp/)
+  const settings = (await list('settings')).rows[0]
+  await change('settings/' + settings._id, { metaTitle: 'Studio test' }).expect(
+    200,
+  )
+  assert.match((await visit('/')).text, /<title>Studio test<\/title>/)
+  await remove('settings/' + settings._id).expect(404)
+})
+test('Remaining modules support full edits, deletion, and published-only public access', async () => {
+  const examples = {
+    students: {
+      name: 'Test',
+      course: 'MERN',
+      phone: person.phone,
+      status: 'Active',
+    },
+    team: {
+      name: 'Test',
+      role: 'Test role',
+      summary: 'Profile',
+      status: 'Draft',
+    },
+    projects: {
+      title: 'Project',
+      client: 'Test',
+      progress: 40,
+      status: 'Planning',
+    },
+    clients: { name: 'Test', phone: person.phone, status: 'Active' },
+  }
+  for (const [k, v] of Object.entries(examples)) {
+    const { body } = await admin(k, v).expect(201)
+    await change(k + '/' + body._id, { ...v }).expect(200)
+    await remove(k + '/' + body._id).expect(200)
+  }
+  for (const k of ['reviews', 'products', 'courses']) {
+    const r = (await list(k)).rows[0]
+    await change(k + '/' + r._id, { status: 'Draft' }).expect(200)
+    await remove(k + '/' + r._id).expect(200)
+    await seed()
+    assert.equal(await models[k].countDocuments({ _id: r._id }), 0)
+  }
+})
+test('Logout removes access', async () => {
+  await write('auth/logout', {}).expect(200)
+  await agent.get('/api/admin/overview').expect(401)
+})

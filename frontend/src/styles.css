@@ -1307,3 +1307,56 @@ main h2, .pcard, .classcard, .card { animation: none !important; }
 .fly [data-fly][data-d='2'] { transition-delay: 0.24s; }
 .fly [data-fly][data-d='3'] { transition-delay: 0.36s; }
 .cartbox.instant .chip, .cartbox.instant .carthead svg { transition: none !important; animation: none !important; }
+/* Local guides */
+@font-face {
+  font-family: 'Noto Devanagari';
+  src: url('/hindi.woff2') format('woff2');
+  font-display: swap;
+  unicode-range: U+0900-097F;
+}
+main [lang='hi'], main [lang='hi'] :is(h2,h3,p,li) {
+  font-family: 'Noto Devanagari', Manrope, system-ui, sans-serif;
+  letter-spacing: normal;
+  line-height: 1.7;
+}
+main h1[lang='hi'] { font-size: clamp(32px, 4.2vw, 58px); line-height: 1.4; }
+.localguide { padding-bottom: clamp(48px,7vw,100px); }
+.guide-grid, .field-note, .visit {
+  display: grid;
+  grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
+  gap: 7%;
+  padding-block: clamp(38px,5vw,72px);
+  border-top: 1px solid var(--line);
+}
+.guide-grid h2, .visit h2, .field-note h2 { margin-top: 14px; font-size: clamp(29px,3vw,43px); text-wrap: balance; }
+.guide-steps li { display: flex; gap: 18px; }
+.guide-steps li+li { border-top: 1px solid var(--line); margin-top: 22px; padding-top: 22px; }
+.guide-steps li>span { color: var(--pop); font: 700 15px/1.65 var(--heading); }
+.guide-steps p, .field-note p, .visit p, .guide-grid .intro { margin: 10px 0 0; }
+.field-note { padding: clamp(24px,4vw,52px); border-radius: 22px; background: var(--card); border: 1px solid var(--line); margin-bottom: clamp(38px,5vw,72px); }
+.field-note p:first-child, .questions p:first-child { margin: 0; }
+.field-note strong { display: block; color: var(--ink); }
+.localguide h2+.textlink { margin-top: 22px; }
+.guide-link, .related-links a, .visitlinks, .related-links { display: flex; align-items: center; gap: 10px; }
+.guide-link { font-weight: 700; padding: 20px 0; }
+.guide-link svg { flex: none; color: var(--pop); }
+.guide-link span { flex: 1; }
+.visitlinks { gap: 26px; flex-wrap: wrap; justify-content: end; }
+.visit { align-items: center; padding-bottom: 0; }
+.visit h2 { font-size: clamp(26px,2.5vw,36px); }
+.related-links { margin-top: 24px; flex-wrap: wrap; gap: 14px 24px; }
+.related-links a { font-weight: 700; border-bottom: 1px solid var(--pop); }
+.detail-location { font-weight: 700; margin: -6px 0 14px; color: var(--pop); }
+.questions details:first-child { padding-top: 0; }
+.project-note { border-top: 1px solid var(--line); padding: 12px 0; }
+.project-note p { margin: 8px 0; }
+#enquire, .pcard { scroll-margin-top: 110px; }
+@media (max-width: 760px) {
+  main:has(.reading, .localguide) + footer :is(.floatcall, .floatwa) { display: none; }
+  .guide-grid, .field-note, .visit { grid-template-columns: minmax(0,1fr); gap: 28px; }
+  .visitlinks { justify-content: start; gap: 20px; }
+  .guide-link, .visitlinks, .related-links { padding-right: 20px; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .card:hover { transform: translateY(-5px); }
+}

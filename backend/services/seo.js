@@ -26,13 +26,32 @@ export function head(d, base) {
                 ? ' course in Srinagar Garhwal'
                 : ' in Srinagar Garhwal')
           : pages[path][0]) + ' | CrafWeb'
+  const localDescription = service
+    ? service.title + ' in Srinagar Garhwal. ' + service.summary
+    : course
+      ? [
+          course.title + ' course in Srinagar Garhwal',
+          course.duration,
+          course.fees,
+          'Explore the syllabus, practice project and admissions at CrafWeb.',
+        ]
+          .filter(Boolean)
+          .join(' · ')
+      : null
   const desc = missing
     ? 'Page not found'
     : path === '/'
       ? s.description || pages[path][1]
-      : item?.description || item?.summary || pages[path][1]
-  const image = new URL(item?.image ||
-      (service ? '/' + service.slug + '.webp' : '/share.jpg'), base).href
+      : item?.description || localDescription || item?.summary || pages[path][1]
+  const image = new URL(
+    item?.image ||
+      (service
+        ? '/' + service.slug + '.webp'
+        : course && d.guide
+          ? '/courses/' + course.slug + '.webp'
+          : '/share.jpg'),
+    base,
+  ).href
   const business = {
     '@type': ['Organization', 'LocalBusiness'],
     '@id': base + '/#studio',
@@ -40,12 +59,15 @@ export function head(d, base) {
     url: base + '/',
     image: base + '/share.jpg',
     logo: base + '/logo.png',
-    areaServed: ['Srinagar', 'Pauri Garhwal', 'Uttarakhand'],
+    areaServed: ['Srinagar Garhwal', 'Pauri Garhwal', 'Uttarakhand'],
     telephone: s.phone,
     email: s.email,
     address: {
       '@type': 'PostalAddress',
-      streetAddress: s.address,
+      streetAddress: s.address?.replace(
+        /,\s*Srinagar Garhwal,?\s*Uttarakhand\s*246174$/i,
+        '',
+      ),
       addressLocality: 'Srinagar Garhwal',
       addressRegion: 'Uttarakhand',
       postalCode: '246174',
@@ -66,7 +88,10 @@ export function head(d, base) {
       description: course.summary,
       provider: {
         '@type': 'EducationalOrganization',
+        '@id': base + '/academy#school',
         name: 'CrafWeb Coding Academy',
+        address: business.address,
+        parentOrganization: org,
         url: base + '/academy',
       },
       url,
@@ -76,7 +101,7 @@ export function head(d, base) {
       '@type': 'Service',
       name: service.title,
       provider: org,
-      areaServed: 'Uttarakhand',
+      areaServed: business.areaServed,
       url,
       description: service.summary,
     })
@@ -85,13 +110,29 @@ export function head(d, base) {
       '@type': 'BlogPosting',
       headline: post.title,
       description: desc,
-      author: { '@type': 'Person', name: post.author },
+      inLanguage: post.language || 'en-IN',
+      author:
+        post.author === 'CrafWeb Team'
+          ? org
+          : { '@type': 'Person', name: post.author },
       publisher: org,
       datePublished: post.publishedAt,
       dateModified: post.updatedAt,
       image,
       mainEntityOfPage: url,
     })
+  if (path === '/academy' && d.courses?.length) {
+    graph.push({
+      '@type': 'ItemList',
+      name: 'Coding courses in Srinagar Garhwal',
+      itemListElement: d.courses.map((c, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        name: c.title,
+        url: base + '/academy/' + c.slug,
+      })),
+    })
+  }
   if (item) {
     const parent = '/' + path.split('/')[1]
     graph.push({
@@ -124,6 +165,7 @@ export function head(d, base) {
     (missing
       ? meta('robots', 'noindex')
       : '<link rel="canonical" href="' + escapeHTML(url) + '">') +
+    meta('og:locale', post?.language === 'hi' ? 'hi_IN' : 'en_IN') +
     meta('og:site_name', s.name) +
     meta('og:title', title) +
     meta('og:description', desc) +

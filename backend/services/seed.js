@@ -1,3 +1,4 @@
+import { localPosts } from './localPosts.js'
 import { blogs } from './starterPosts.js'
 import mongoose from 'mongoose'
 import { models } from '../models/index.js'
@@ -132,7 +133,32 @@ const reviews = [
 ]
 export async function seed() {
   const init = mongoose.connection.collection('installations')
-  if (await init.findOne({ _id: 'v2' })) return
+  if (await init.findOne({ _id: 'local-guides-v1' })) return
+  if (!(await init.findOne({ _id: 'v2' }))) await seedOriginal(init)
+  for (const post of localPosts) {
+    const now = new Date()
+    await models.blogs.updateOne(
+      { slug: post.slug },
+      {
+        $setOnInsert: {
+          ...post,
+          author: 'CrafWeb Team',
+          status: 'Published',
+          publishedAt: now,
+          createdAt: now,
+          updatedAt: now,
+        },
+      },
+      { upsert: true, timestamps: false },
+    )
+  }
+  await init.updateOne(
+    { _id: 'local-guides-v1' },
+    { $setOnInsert: { installed: new Date() } },
+    { upsert: true },
+  )
+}
+async function seedOriginal(init) {
   for (const [key, rows] of Object.entries({
     settings,
     products,

@@ -1,3 +1,4 @@
+import { serviceGuides, courseGuides, caseStudies } from './localGuides.js'
 import { models as m } from '../models/index.js'
 import { pages, services } from '../../shared/catalog.js'
 import { isOpen } from '../../shared/resources.js'
@@ -77,7 +78,51 @@ export async function getPage(path) {
         .lean()
         .then((list) => list.filter(isOpen)),
     )
+  const guide = result.service
+    ? serviceGuides[slug]
+    : result.course && Object.hasOwn(courseGuides, slug)
+      ? courseGuides[slug]
+      : null
+  if (guide) {
+    result.guide = guide
+    if (guide.project)
+      add(
+        'example',
+        m.products
+          .findOne({ ...pub, name: guide.project })
+          .select('name')
+          .lean(),
+      )
+    if (guide.related)
+      result.related = services
+        .filter((v) => guide.related.includes(v.slug))
+        .map(({ slug, title }) => ({ slug, title }))
+  }
+  const reading =
+    guide?.article ||
+    (path === '/academy' && 'coding-classes-srinagar-garhwal-guide')
+  if (reading)
+    add(
+      'reading',
+      m.blogs
+        .findOne({ ...pub, slug: reading })
+        .select('title slug')
+        .lean(),
+    )
   await Promise.all(tasks)
+  if (result.example)
+    result.example = { ...result.example, ...caseStudies[result.example.name] }
+  if (path === '/products')
+    result.products = result.products.map((p) => ({
+      ...p,
+      study: Object.hasOwn(caseStudies, p.name)
+        ? caseStudies[p.name]
+        : undefined,
+    }))
+  for (const article of [result.post, ...(result.blogs || [])]) {
+    if (article && /[\u0900-\u097F]/.test(article.title))
+      article.language = 'hi'
+  }
   result.liveReviews = Boolean(
     process.env.GOOGLE_PLACES_KEY && (process.env.GOOGLE_PLACE_ID || s.placeId),
   )

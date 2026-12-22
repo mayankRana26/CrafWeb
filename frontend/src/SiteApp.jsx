@@ -1,3 +1,4 @@
+import { LocalGuide, AcademyVisit } from './LocalGuide.jsx'
 import { ArrowUpRight, Check, Download } from 'lucide-react'
 import { Header, Footer } from './Nav.jsx'
 import { Contact, Enquiry, Careers } from './Forms.jsx'
@@ -8,7 +9,6 @@ import {
   ServiceCart,
   Academy,
   Reviews,
-  SectionHeading,
 } from './Showcase.jsx'
 import { Blog, Article } from './Blog.jsx'
 function Course({ course: c }) {
@@ -19,14 +19,23 @@ function Course({ course: c }) {
           ← Coding academy
         </a>
         <h1>
-          {c.title}
+          {c.title} course
           <span>.</span>
         </h1>
+        <div className="detail-location">
+          In-person classes in Srinagar Garhwal, Uttarakhand
+        </div>
         <h4>
           {c.duration} · {c.fees}
         </h4>
         <p className="intro">{c.summary}</p>
-        <img className="cover" src={c.image || '/courses/' + c.slug + '.webp'} alt={c.title} />
+        <img
+          className="cover"
+          src={c.image || '/courses/' + c.slug + '.webp'}
+          alt={c.title + ' course at CrafWeb'}
+          width="1200"
+          height="630"
+        />
         <h3>Course syllabus</h3>
         <ol className="modules">
           {c.syllabus
@@ -70,6 +79,7 @@ function Service({ service: v }) {
           {v.title}
           <span>.</span>
         </h1>
+        <div className="detail-location">Srinagar Garhwal, Uttarakhand</div>
         <p className="intro">{v.summary}</p>
         <p>{v.detail}</p>
         <a className="btn" href={'/contact?service=' + v.slug}>
@@ -78,12 +88,12 @@ function Service({ service: v }) {
       </div>
       <div className="panel">
         <img
-            className="cover"
-            src={'/' + v.slug + '.webp'}
-            alt={v.title + ' by CrafWeb, Srinagar Garhwal'}
-            width="900"
-            height="900"
-          />
+          className="cover"
+          src={'/' + v.slug + '.webp'}
+          alt={v.title + ' by CrafWeb, Srinagar Garhwal'}
+          width="900"
+          height="900"
+        />
         <h3>What we offer</h3>
         <ul className="modules">
           {v.features.map((f) => (
@@ -164,6 +174,10 @@ function About({ s, team }) {
 function FAQ({ s }) {
   const rows = [
     [
+      'श्रीनगर गढ़वाल में कोडिंग कहाँ से शुरू करें?',
+      'अगर आप पहली बार कोड लिख रहे हैं, तो वेबसाइट का एक छोटा पेज बनाकर देखिए। हमारी अकादमी में आप HTML और CSS से शुरुआत करके अपना प्रोजेक्ट बना सकते हैं।',
+    ],
+    [
       'Can I visit CrafWeb in person?',
       s.address +
         '. Call ' +
@@ -185,10 +199,25 @@ function FAQ({ s }) {
   ]
   return (
     <section className="wrap blockspace split">
-      <SectionHeading tag="FAQs" title="Common questions" />
+      <div>
+        <div className="eyebrow">Srinagar Garhwal</div>
+        <h2>Web development and coding classes</h2>
+        <p>
+          Visit our studio to plan a website or see how a class works. Call
+          ahead so we can set aside time for you.
+        </p>
+        <div className="related-links">
+          <a href="/services/web-development">
+            Website development <ArrowUpRight size={15} />
+          </a>
+          <a href="/academy">
+            Coding courses <ArrowUpRight size={15} />
+          </a>
+        </div>
+      </div>
       <div className="faqs">
         {rows.map(([q, a]) => (
-          <details key={q}>
+          <details key={q} lang={q.startsWith('श्री') ? 'hi' : 'en'}>
             <summary>{q}</summary>
             <p>{a}</p>
           </details>
@@ -199,8 +228,13 @@ function FAQ({ s }) {
 }
 function Page({ data: d }) {
   if (d.post) return <Article {...d} />
-  if (d.service) return <Service {...d} />
-  if (d.course) return <Course {...d} />
+  if (d.service || d.course)
+    return (
+      <>
+        {d.service ? <Service {...d} /> : <Course {...d} />}
+        <LocalGuide {...d} />
+      </>
+    )
   switch (d.path) {
     case '/':
       return (
@@ -223,7 +257,12 @@ function Page({ data: d }) {
     case '/products':
       return <Products {...d} />
     case '/academy':
-      return <Academy {...d} />
+      return (
+        <>
+          <Academy {...d} />
+          <AcademyVisit {...d} />
+        </>
+      )
     case '/about':
       return <About {...d} />
     case '/careers':
@@ -267,46 +306,12 @@ function Page({ data: d }) {
       )
   }
 }
-const faqs = [
-  [
-    'Do you make websites for businesses in Srinagar Garhwal?',
-    'Yes. We build websites for hotels, schools, shops and travel businesses in Srinagar and across Garhwal.',
-  ],
-  [
-    'Which coding courses can I learn here?',
-    'We teach MERN stack, AI, machine learning and data science. See the academy page for current courses and fees.',
-  ],
-  [
-    'How is a project priced?',
-    'We agree on features, delivery milestones and cost before work begins.',
-  ],
-]
-function LocalInfo() {
-  return (
-    <section className="wrap blockspace">
-      <h2>Website development and coding classes in Srinagar Garhwal</h2>
-      <p className="intro">
-        CrafWeb is a software studio and coding academy in Srinagar,
-        Uttarakhand. Explore <a href="/services/web-development">websites</a>,{' '}
-        <a href="/services/local-seo">local SEO</a> or our{' '}
-        <a href="/academy">coding courses</a>.
-      </p>
-      {faqs.map(([q, a]) => (
-        <details className="faq" key={q}>
-          <summary>{q}</summary>
-          <p>{a}</p>
-        </details>
-      ))}
-    </section>
-  )
-}
 export default function Site({ data }) {
   return (
     <>
       <Header path={data.path} />
       <main>
         <Page data={data} />
-        {data.path === '/' && <LocalInfo />}
       </main>
       <Footer s={data.s} path={data.path} />
     </>

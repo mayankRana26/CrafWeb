@@ -70,7 +70,13 @@ test('SEO, published pages, listing, internal product enquiries and course broch
   const links = [...work.matchAll(/<a [^>]*href="([^"]+)"/g)]
   assert.deepEqual(
     links.map((link) => link[1]),
-    Array(5).fill('/contact?service=custom-software'),
+    [
+      'app-development',
+      'ui-ux-design',
+      'web-development',
+      'web-development',
+      'custom-software',
+    ].flatMap((slug) => ['/services/' + slug, '/contact?service=' + slug]),
   )
   assert.doesNotMatch(work, /<button|onclick/i)
   assert.match(work, /Kridha Tour and Travels/)
@@ -87,6 +93,48 @@ test('SEO, published pages, listing, internal product enquiries and course broch
   const { text: xml } = await visit('/sitemap.xml')
   assert.match(xml, /academy\/data-science/)
   assert.doesNotMatch(xml, /admin/)
+})
+test('Local guides render in HTML, use published records and preserve editorial controls', async () => {
+  const { services } = await import('../shared/catalog.js')
+  const { localPosts } = await import('../backend/services/localPosts.js')
+  const pages = [
+    ...services.map((x) => '/services/' + x.slug),
+    ...(await list('courses')).rows.map((c) => '/academy/' + c.slug),
+  ]
+  const titles = new Set()
+  for (const path of pages) {
+    const { text } = await visit(path).expect(200)
+    const main = text.split('<main>')[1].split('</main>')[0]
+    assert.match(main, /class="guide-steps"/)
+    assert.match(main, /lang="hi"/)
+    assert.match(main, /Srinagar Garhwal/)
+    assert.equal((main.match(/<h1[ >]/g) || []).length, 1)
+    assert.ok(
+      text.includes('rel="canonical" href="https://crafweb.com' + path + '"'),
+    )
+    titles.add(text.match(/<title>(.*?)<\/title>/)[1])
+    const graph = JSON.parse(
+      text.split('type="application/ld+json">')[1].split('</script>')[0],
+    )['@graph']
+    assert.ok(graph.find((i) => i['@type'] === 'BreadcrumbList'))
+  }
+  assert.equal(titles.size, 13)
+  for (const post of localPosts) await visit('/blog/' + post.slug).expect(200)
+  const doc = await models.blogs.findOne({ slug: localPosts[0].slug })
+  assert.match(
+    (await visit('/services/web-development')).text,
+    /website-cost-srinagar-garhwal/,
+  )
+  await change('blogs/' + doc.id, { status: 'Draft' }).expect(200)
+  await seed()
+  assert.doesNotMatch(
+    (await visit('/services/web-development')).text
+      .split('<main>')[1]
+      .split('</main>')[0],
+    /website-cost-srinagar-garhwal/,
+  )
+  await visit('/blog/' + doc.slug).expect(404)
+  await change('blogs/' + doc.id, { status: 'Published' }).expect(200)
 })
 test('Blog draft, publication, safe article HTML, update, public removal and sitemap', async () => {
   const blog = {

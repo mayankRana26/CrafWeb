@@ -15,6 +15,15 @@ for (const [alias, family] of [
   )
   await copyFile(dir + 'LICENSE', 'dist/public/' + family + '-license.txt')
 }
+const devanagari = 'node_modules/@fontsource/noto-sans-devanagari/'
+await copyFile(
+  devanagari + 'files/noto-sans-devanagari-devanagari-400-normal.woff2',
+  'dist/public/hindi.woff2',
+)
+await copyFile(
+  devanagari + 'LICENSE',
+  'dist/public/noto-devanagari-license.txt',
+)
 const config = {
   bundle: true,
   jsx: 'automatic',
@@ -23,7 +32,16 @@ const config = {
 }
 await build({
   ...config,
-  entryPoints: ['frontend/src/site.jsx', 'frontend/src/admin.jsx'],
+  entryPoints: ['frontend/src/site.jsx'],
+  format: 'esm',
+  splitting: true,
+  chunkNames: 'assets/[name]-[hash]',
+  outdir: 'dist/public',
+  minify: true,
+})
+await build({
+  ...config,
+  entryPoints: ['frontend/src/admin.jsx'],
   outdir: 'dist/public',
   minify: true,
 })

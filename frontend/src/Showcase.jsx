@@ -1,6 +1,5 @@
 import { ProductArt } from './ProductArt.jsx'
 import { useEffect, useState, useRef } from 'react'
-import { motion, useReducedMotion } from 'framer-motion'
 import {
   ArrowUpRight,
   ArrowRight,
@@ -56,10 +55,12 @@ export function SectionHeading({ tag, title, link, label }) {
   )
 }
 export function Hero({ products }) {
-  const art = useRef(null),
-    reduce = useReducedMotion()
+  const art = useRef(null)
   useEffect(() => {
-    if (reduce || matchMedia('(max-width: 760px)').matches) return
+    if (
+      matchMedia('(prefers-reduced-motion: reduce), (max-width: 760px)').matches
+    )
+      return
     let ctx,
       stopped = false
     import('gsap').then(({ gsap }) => {
@@ -79,7 +80,7 @@ export function Hero({ products }) {
       stopped = true
       ctx?.revert()
     }
-  }, [reduce])
+  }, [])
   return (
     <>
       <section className="herobg">
@@ -94,17 +95,18 @@ export function Hero({ products }) {
               <span>We teach code.</span>
             </h1>
             <p>
-              Websites, apps and AI tools for growing businesses. Hands-on
-              courses in MERN, AI, ML and data science.
+              Website and app development for local businesses. Learn full stack
+              development, AI, machine learning and data science in Srinagar
+              Garhwal.
             </p>
-            <motion.div initial={false} animate={{ y: 0 }} className="row">
+            <div className="row">
               <a className="btn" href="/contact">
                 Start a project <ArrowUpRight size={19} />
               </a>
               <a className="btn outline" href="/academy">
                 <GraduationCap size={20} /> Explore courses
               </a>
-            </motion.div>
+            </div>
           </div>
           <div className="art" aria-hidden="true">
             <div className="artgrid" />
@@ -145,7 +147,12 @@ export function Hero({ products }) {
                   >
                     <span style={{ background: x.bg || '#0a0a0a' }}>
                       {x.logo && (
-                        <img src={x.logo} alt={p.name + ' logo'} height="84" />
+                        <img
+                          src={x.logo}
+                          alt={p.name + ' logo'}
+                          height="84"
+                          loading="lazy"
+                        />
                       )}
                     </span>
                     <b>{p.name}</b>
@@ -185,12 +192,7 @@ export function Services({ home = false }) {
         {services.slice(0, home ? 3 : services.length).map((v, i) => {
           const Icon = serviceIcons[i]
           return (
-            <motion.a
-              whileHover={{ y: -5 }}
-              className="panel card"
-              key={v.slug}
-              href={'/services/' + v.slug}
-            >
+            <a className="panel card" key={v.slug} href={'/services/' + v.slug}>
               <div className="between">
                 <div className="tile">
                   <Icon />
@@ -199,7 +201,7 @@ export function Services({ home = false }) {
               </div>
               <h3>{v.title}</h3>
               <p>{v.summary}</p>
-            </motion.a>
+            </a>
           )
         })}
       </div>
@@ -275,7 +277,7 @@ export function Products({ products }) {
           const x = productInfo[p.name] || {}
           const logo = x.logo || p.image
           return (
-            <article className="work panel pcard" key={p._id}>
+            <article id={p.study?.id} className="work panel pcard" key={p._id}>
               <div className="plogo" style={{ background: x.bg || '#0a0a0a' }}>
                 {logo ? (
                   <img
@@ -291,6 +293,19 @@ export function Products({ products }) {
                 <div className="eyebrow">{p.category}</div>
                 <h2>{p.name}</h2>
                 <p>{p.summary}</p>
+                {p.study && (
+                  <details className="project-note">
+                    <summary>How the project works</summary>
+                    <p>{p.study.challenge}</p>
+                    <p>{p.study.solution}</p>
+                    <a
+                      className="textlink"
+                      href={'/services/' + p.study.service}
+                    >
+                      Explore this service <ArrowUpRight size={16} />
+                    </a>
+                  </details>
+                )}
                 {x.points && (
                   <ul className="modules">
                     {x.points.map((t) => (
@@ -308,7 +323,13 @@ export function Products({ products }) {
                     ))}
                   </div>
                 )}
-                <a className="textlink" href="/contact?service=custom-software">
+                <a
+                  className="textlink"
+                  href={
+                    '/contact?service=' +
+                    (p.study?.service || 'custom-software')
+                  }
+                >
                   Build something similar <ArrowUpRight size={17} />
                 </a>
               </div>
@@ -322,11 +343,11 @@ export function Products({ products }) {
 export function ServiceCart({ s }) {
   const ref = useRef(null)
   const [on, setOn] = useState(false)
-    const [instant, setInstant] = useState(false)
+  const [instant, setInstant] = useState(false)
   const [sel, setSel] = useState(() => new Set(services.map((v) => v.slug)))
   useEffect(() => {
     const el = ref.current
-        try {
+    try {
       const seen = JSON.parse(sessionStorage.getItem('cw-fly-seen') || '[]')
       if (seen.includes(location.pathname))
         return (setInstant(true), setOn(true))
@@ -364,8 +385,10 @@ export function ServiceCart({ s }) {
         Keep what you need, remove the rest, then send us the list for a quote.
       </p>
       <div
-  className={'cartbox panel' + (on ? ' in' : '') + (instant ? ' instant' : '')}
->
+        className={
+          'cartbox panel' + (on ? ' in' : '') + (instant ? ' instant' : '')
+        }
+      >
         <div className="carthead">
           <ShoppingCart size={26} />
           <b>{chosen.length} selected</b>
@@ -420,8 +443,8 @@ export function Academy({ courses, home = false }) {
               CrafWeb <span>Coding Academy</span>
             </h1>
             <p className="intro">
-              Learn in person, practise with a mentor and build a project you
-              can explain in an interview.
+              Join in-person coding classes in Srinagar Garhwal. Compare fees
+              and syllabuses, then open a course to try a sample project.
             </p>
           </>
         )}

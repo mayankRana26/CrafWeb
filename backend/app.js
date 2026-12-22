@@ -112,7 +112,7 @@ function documentShell(meta, bundle, body = '', data = {}) {
     (bundle === 'site'
       ? '<script async src="https://www.googletagmanager.com/gtag/js?id=G-NN3KLE81C1"></script><script src="/ga.js"></script>'
       : '') +
-    '<script defer src="/' +
+    (bundle === 'site' ? '<script type="module" src="/' : '<script defer src="/') +
     bundle +
     '.js"></script></body></html>'
   )

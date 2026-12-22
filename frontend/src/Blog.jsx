@@ -93,8 +93,8 @@ export function Blog({ blogs, home = false, related = false }) {
             <div className="smallcaps">
               {b.category} · {date(b.publishedAt)}
             </div>
-            <h3>{b.title}</h3>
-            <p>{b.summary}</p>
+            <h3 lang={b.language}>{b.title}</h3>
+            <p lang={b.language}>{b.summary}</p>
             <div className="textlink">
               Read article <ArrowRight size={17} />
             </div>
@@ -118,13 +118,19 @@ export function Article({ post: b, blogs }) {
         <a className="eyebrow" href="/blog">
           ← Blog / {b.category}
         </a>
-        <h1>{b.title}</h1>
+        <h1 lang={b.language}>{b.title}</h1>
         <div className="byline">
           {b.author} · {date(b.publishedAt)} · {b.minutes} min read
         </div>
-        <p className="intro">{b.summary}</p>
+        <p lang={b.language} className="intro">
+          {b.summary}
+        </p>
         {b.image && <img className="cover" src={b.image} alt="" />}
-        <div className="prose" dangerouslySetInnerHTML={{ __html: b.html }} />
+        <div
+          lang={b.language}
+          className="prose"
+          dangerouslySetInnerHTML={{ __html: b.html }}
+        />
       </article>
       <Blog blogs={blogs} related />
     </>

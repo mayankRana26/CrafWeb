@@ -95,7 +95,7 @@ export const pages = {
     'Choose a school website, software, Android app, automation, LMS, SEO or digital marketing project for your business in Uttarakhand.',
   ],
   '/products': [
-    'Our products and client work',
+    'Website and app projects in Uttarakhand',
     'Explore five projects spanning local mobility, travel, hospitality, education and marketplaces.',
   ],
   '/academy': [
@@ -103,7 +103,7 @@ export const pages = {
     'Study MERN Stack, Artificial Intelligence, Machine Learning or Data Science at CrafWeb Coding Academy in Srinagar Garhwal, Uttarakhand.',
   ],
   '/blog': [
-    'CrafWeb blog',
+    'Web development and coding guides from Srinagar Garhwal',
     'Read practical notes on software, business websites and learning to code from our team in Srinagar Garhwal.',
   ],
   '/careers': [
@@ -111,11 +111,11 @@ export const pages = {
     'View current openings and apply to work with the CrafWeb team in Srinagar Garhwal.',
   ],
   '/contact': [
-    'Contact CrafWeb Solutions',
+    'Contact CrafWeb Solutions in Srinagar Garhwal',
     'Discuss a website, ask about a course or visit our office at City Center Complex in Srinagar Garhwal.',
   ],
   '/about': [
-    'About CrafWeb Solutions',
+    'Our software studio in Srinagar Garhwal',
     'Meet the software studio and coding academy based in Srinagar Garhwal, Uttarakhand.',
   ],
   '/reviews': [

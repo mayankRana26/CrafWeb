@@ -35,6 +35,16 @@ await build({
   format: 'esm',
   outfile: 'dist/render.js',
 })
+// Vercel disables require(ESM). Bundle sanitize-html and its ESM parser
+// together so the runtime never has to load htmlparser2 from CommonJS.
+await build({
+  entryPoints: ['sanitize-html'],
+  platform: 'node',
+  bundle: true,
+  format: 'cjs',
+  target: 'node24',
+  outfile: 'dist/sanitize.cjs',
+})
 execFileSync(
   process.execPath,
   [

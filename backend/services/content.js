@@ -1,5 +1,5 @@
 import { marked } from 'marked'
-import sanitizeHtml from 'sanitize-html'
+import sanitizeHtml from '../../dist/sanitize.cjs'
 export function articleHTML(markdown) {
   return sanitizeHtml(marked.parse(markdown), {
     allowedTags: [

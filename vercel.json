@@ -6,7 +6,7 @@
   "outputDirectory": "dist/public",
   "functions": {
     "api/handler.js": {
-      "includeFiles": "{dist/render.js,node_modules/@fontsource/noto-sans-devanagari/files/*.woff,node_modules/pdfkit/js/data/**,node_modules/@img/sharp-linux-x64/**,node_modules/@img/sharp-libvips-linux-x64/**}"
+      "includeFiles": "{dist/render.js,dist/sanitize.cjs,node_modules/@fontsource/noto-sans-devanagari/files/*.woff,node_modules/pdfkit/js/data/**,node_modules/@img/sharp-linux-x64/**,node_modules/@img/sharp-libvips-linux-x64/**}"
     }
   },
   "rewrites": [{ "source": "/(.*)", "destination": "/api/handler" }]

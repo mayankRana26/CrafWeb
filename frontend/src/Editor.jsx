@@ -135,7 +135,7 @@ export function Editor({ module: k, record: r, close, done, onError }) {
   }
   async function upload(file) {
     if (!file) return
-    if (file.size > 5242880) return show('Choose an image under 5 MB.')
+    if (file.size > 4194304) return show('Choose an image under 4 MB.')
     show('')
     wait(true)
     try {

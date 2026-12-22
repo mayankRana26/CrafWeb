@@ -6,7 +6,7 @@ r.get('/media/:id', media)
 r.post(
   '/api/admin/media',
   protect,
-  raw({ type: ['image/jpeg', 'image/png', 'image/webp'], limit: '5mb' }),
+  raw({ type: ['image/jpeg', 'image/png', 'image/webp'], limit: '4mb' }),
   upload,
 )
 export default r

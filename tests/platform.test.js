@@ -56,7 +56,7 @@ test('Admin routes require authentication and reject untrusted writes', async ()
   }).expect(400)
   await agent.get('/api/auth/me').expect(200)
 })
-test('SEO, published pages, listing, non-interactive work and course brochure', async () => {
+test('SEO, published pages, listing, internal product enquiries and course brochure', async () => {
   await seed()
   const home = await visit('/').expect(200)
   assert.match(home.text, /application\/ld\+json/)
@@ -67,7 +67,12 @@ test('SEO, published pages, listing, non-interactive work and course brochure', 
   const { text } = await visit('/products').expect(200)
   const work = text.split('<main>')[1].split('</main>')[0]
   assert.equal((work.match(/<article/g) || []).length, 5)
-  assert.doesNotMatch(work, /<a |<button|onclick/i)
+  const links = [...work.matchAll(/<a [^>]*href="([^"]+)"/g)]
+  assert.deepEqual(
+    links.map((link) => link[1]),
+    Array(5).fill('/contact?service=custom-software'),
+  )
+  assert.doesNotMatch(work, /<button|onclick/i)
   assert.match(work, /Kridha Tour and Travels/)
   assert.equal((await list('courses')).total, 4)
   const page = await visit('/academy/mern-stack').expect(200)
@@ -196,7 +201,18 @@ test('Media stored as webp and settings can be updated', async () => {
   await change('settings/' + settings._id, { metaTitle: 'Studio test' }).expect(
     200,
   )
-  assert.match((await visit('/')).text, /<title>Studio test<\/title>/)
+  // A title without the city uses the local SEO fallback.
+  assert.match(
+    (await visit('/')).text,
+    /<title>CrafWeb .*Srinagar Garhwal<\/title>/,
+  )
+  await change('settings/' + settings._id, {
+    metaTitle: 'Studio test in Srinagar',
+  }).expect(200)
+  assert.match(
+    (await visit('/')).text,
+    /<title>Studio test in Srinagar<\/title>/,
+  )
   await remove('settings/' + settings._id).expect(404)
 })
 test('Remaining modules support full edits, deletion, and published-only public access', async () => {

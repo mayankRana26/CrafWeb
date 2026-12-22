@@ -19,7 +19,7 @@ const cookie = 'cw_session'
 const options = {
   path: '/api',
   httpOnly: true,
-  secure: process.env.NODE_ENV === 'production',
+  secure: process.env.NODE_ENV === 'production' || process.env.VERCEL === '1',
   sameSite: 'strict',
 }
 const fresh = () => randomBytes(32).toString('hex')

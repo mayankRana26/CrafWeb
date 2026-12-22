@@ -1,0 +1,11 @@
+.env
+.env.*
+**/.env
+**/.env.*
+node_modules
+dist
+.netlify
+.git
+tests
+*.log
+*.zip

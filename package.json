@@ -4,11 +4,12 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=24.0.0"
+    "node": "24.x"
   },
   "scripts": {
     "dev": "node scripts/dev.js",
     "build": "node scripts/build.js",
+    "build:netlify": "npm run build && node scripts/netlify.js",
     "start": "node backend/server.js",
     "admin": "node scripts/admin.js",
     "test": "npm run build && node --test tests/*.test.js"

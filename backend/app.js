@@ -20,7 +20,8 @@ import { models } from './models/index.js'
 import { fail } from './services/validation.js'
 const base = new URL(process.env.SITE_URL || 'https://crafweb.com').origin
 const app = express()
-if (process.env.TRUST_PROXY_HOPS)
+if (process.env.VERCEL === '1') app.set('trust proxy', 1)
+else if (process.env.TRUST_PROXY_HOPS)
   app.set('trust proxy', Number(process.env.TRUST_PROXY_HOPS))
 app.use(
   helmet({
@@ -66,7 +67,7 @@ app.use(
   express.json({ limit: '500kb' }),
 )
 app.get('/api/health', (req, res) =>
-  res.json({ ok: models.settings.db.readyState === 1 }),
+  res.json({ ok: models.settings.db.readyState === 1, service: 'crafweb' }),
 )
 app.use('/api/auth', auth)
 app.use('/api/forms', forms)
@@ -127,6 +128,7 @@ app.get('/admin', (req, res) =>
     ),
 )
 app.get('/{*rest}', async (req, res) => {
+  res.set('Cache-Control', 'no-store')
   const path = req.path
   if (Object.hasOwn(redirects, path)) return res.redirect(301, redirects[path])
   if (/^\/[a-z0-9/-]+\/$/.test(path) && !path.includes('//'))

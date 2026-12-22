@@ -2,6 +2,8 @@
 
 The public website and admin workspace use one Express server and a single MongoDB database. React renders public pages on the server for search engines, then connects the forms in the browser. The CRM loads as a separate React application at `/admin`.
 
+For the existing Netlify domain and Vercel deployment, follow [DEPLOY.md](DEPLOY.md).
+
 ## Start on Windows
 
 Install Node.js 24 LTS with npm. Extract this ZIP and open the **CrafWeb** folder in VS Code. Run all commands from the folder containing this README and package.json.
@@ -40,7 +42,7 @@ The initial import runs once per database, including when you create your admin.
 
 | Area | Where to manage it | What visitors see |
 | --- | --- | --- |
-| Products | Publishing → Products | Five display-only projects with original illustrations. You can upload a cover, edit descriptions and set the display order. The cards do not open a page or external link. |
+| Products | Publishing → Products | Five display-only projects with original illustrations. You can upload a cover, edit descriptions and set the display order. Each card includes an internal contact link. |
 | Courses | Academy → Courses | MERN Stack, Artificial Intelligence, Machine Learning and Data Science. Each course has a syllabus, duration, fees, projects, certificate note and PDF brochure. |
 | Admissions | Academy → Admissions | Public course enquiries are recorded with the course slug. Track counselling and enrolment. Create the student record under Students when ready. |
 | Blog | Publishing → Blog posts | Drafts are private. Published posts appear on the blog, in the sitemap and among the three latest homepage articles. Each has a direct URL. |
@@ -53,7 +55,7 @@ The initial import runs once per database, including when you create your admin.
 ### Publish an article
 
 1. Open **Blog posts → New post**. Type a title. The initial slug fills automatically for English titles. For Hindi titles, enter a short lowercase English slug such as `coding-in-srinagar`.
-2. Fill the summary, author and category. Add an optional cover using an HTTPS URL or upload a JPEG, WebP or PNG of up to 5 MB. Uploads are converted to WebP and saved in MongoDB. Only upload public assets. File URLs are publicly accessible.
+2. Fill the summary, author and category. Add an optional cover using an HTTPS URL or upload a JPEG, WebP or PNG of up to 4 MB. Uploads are converted to WebP and saved in MongoDB. Only upload public assets. File URLs are publicly accessible.
 3. Write in Markdown or select text and use the formatting toolbar. Preview the article body. Choose Draft or Published and click **Save changes**. The public page updates on the next request. Changing a published slug changes the URL, so keep existing slugs stable.
 4. Use Edit to change or delete a post. Three starter articles are included about hotel enquiries, a MERN booking project and choosing an AI or data course. Check the article links if you change course slugs.
 
@@ -67,7 +69,7 @@ For optional live reviews enable Places API (New) in your Google Cloud project, 
 
 The reviews panel fetches Google’s selection when configured. It shows author and source links, and does not store API responses in MongoDB. If the request fails, the editable excerpt remains available. Requests can incur Google charges. Manual entries and the live selection are not combined.
 
-## Production setup
+## Alternative production setup on a standalone server
 
 1. Back up the previous deployment. Deploy this whole folder to a Node.js host or VPS. Serve the React pages and API from the same origin. A static-only host cannot run the CRM, database or server rendering.
 2. Set the URI, PORT and SITE_URL in the server environment. If your canonical domain is www.crafweb.com, set SITE_URL accordingly. Redirect the other hostname to it at the host. Put HTTPS in front of the server, set `NODE_ENV=production` and set `TRUST_PROXY_HOPS=1` only if a single trusted reverse proxy fronts Node and overwrites the forwarding headers.
@@ -80,7 +82,7 @@ npm run admin
 npm start
 ```
 
-4. Use your process manager to keep the server running. If using Nginx, proxy all paths including /api, /media and /brochure to the app and allow uploads of at least 5 MB. Restrict direct access to the upstream port. Do not serve the project root or .env as static files.
+4. Use your process manager to keep the server running. If using Nginx, proxy all paths including /api, /media and /brochure to the app and allow uploads of at least 4 MB. Restrict direct access to the upstream port. Do not serve the project root or .env as static files.
 5. Check Settings, the map pin, all service and product descriptions, review attribution, certificate terms and course fees before launch. The four courses initially use ₹3,100 per month and six months. The included outlines are editable starting points. Use a brochure link if you prefer your own PDF.
 6. Verify /robots.txt, /sitemap.xml and the canonical links. Submit the sitemap for the chosen domain in Search Console. The site includes page-specific social previews, local business, course, service, article and breadcrumb structured data. The redirect table in shared/catalog.js preserves the older service routes, /projects, /design and /hire-me.
 7. Check the privacy notice against your business practices. Restrict access to personal information, regularly remove old application data, and maintain database backups. Only open applicant links you trust. Logout revokes sessions for that account. JWT cookies expire after eight hours. Built-in rate limits are in-process, so use an appropriate shared limiter if scaling to several servers.

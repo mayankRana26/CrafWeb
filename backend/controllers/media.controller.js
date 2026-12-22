@@ -11,7 +11,7 @@ export async function upload(req, res) {
       .webp({ quality: 84 })
       .toBuffer()
   } catch {
-    fail(400, 'Choose a valid PNG, JPEG or WebP under 5 MB.')
+    fail(400, 'Choose a valid PNG, JPEG or WebP under 4 MB.')
   }
   const file = await Media.create({ data })
   res.status(201).json({ url: '/media/' + file.id })

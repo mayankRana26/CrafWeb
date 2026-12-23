@@ -23,6 +23,17 @@ function config(env) {
   return { cloud, key, secret, preset }
 }
 
+// A build can verify the storage choice without printing credentials or uploading files.
+export function imageStorage(env = process.env) {
+  try {
+    const account = config(env)
+    if (!account) return 'MongoDB'
+    return account.secret ? 'Cloudinary signed' : 'Cloudinary preset'
+  } catch {
+    throw Error('Invalid image storage configuration. Check the Cloudinary variables.')
+  }
+}
+
 export async function storeImage(data, env = process.env, send = fetch) {
   try {
     const account = config(env)

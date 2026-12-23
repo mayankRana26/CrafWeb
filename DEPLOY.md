@@ -10,6 +10,13 @@ The existing Netlify project hosts the custom domain and static files. Dynamic r
 - After changing environment variables, redeploy. Check the production domain at /api/health and / before pointing Netlify at it.
 - On a trusted computer, run npm ci and then npm run admin only for creating or resetting an administrator. The password reset invalidates existing sessions. See README.md for local setup.
 
+### Image storage
+
+- In the Vercel backend's Production settings, set CLOUDINARY_URL as a sensitive variable using the API environment URL from Cloudinary. Redeploy after adding or rotating credentials. Never set it in Netlify or expose it via a client-side variable.
+- Signed uploads go into CrafWeb/uploads. The app saves the returned HTTPS address in the article. Draft images also have public URLs. Removing a post does not remove shared images.
+- Leave Cloudinary variables unset to use MongoDB locally. Existing /media URLs remain available. Incorrect Cloudinary settings stop uploads instead of silently switching storage.
+- Verify by uploading a cover and an inline image from a draft, reopening it and checking Preview. An editor may use JPG, PNG or WebP up to 4 MB per file.
+
 ## Netlify
 
 - Keep the existing domain and production branch main. Use the repository root. The production build runs npm run build:netlify and publishes dist/public.

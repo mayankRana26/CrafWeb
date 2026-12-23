@@ -1,6 +1,9 @@
+import { imageStorage } from '../backend/services/cloudinary.js'
 import { build } from 'esbuild'
 import { mkdir, cp, copyFile, rm } from 'node:fs/promises'
 import { execFileSync } from 'node:child_process'
+if (process.env.VERCEL_ENV === 'production')
+  console.log('Production image storage — ' + imageStorage())
 await rm('dist', { recursive: true, force: true })
 await mkdir('dist/public', { recursive: true })
 await cp('frontend/public', 'dist/public', { recursive: true })

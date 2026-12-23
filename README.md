@@ -61,13 +61,13 @@ The initial import runs once per database, including when you create your admin.
 
 ### Google reviews
 
-The initial review is a short attributed excerpt from Divine Kalptaru on the [CrafWeb Solutions listing](https://www.google.com/maps?cid=3009223897930881638), checked on 21 December 2026. The website reads the excerpt from MongoDB. Admin can edit, remove, unpublish or add attributed reviews with a source link. Keep only excerpts you have permission to publish. The old frontend testimonials are excluded.
+The website displays three reviews from the [CrafWeb listing](https://www.google.com/maps?cid=3009223897930881638) checked on 23 December 2026. The database migration replaces the original, unchanged Divine Kalptaru excerpt with the full text and adds two linked records once. The CRM controls publishing. Keep original wording and source links, obtain permission to republish, and update or unpublish entries when Google reviews change. The dated Google rating is hidden if the selection changes.
 
 Without a key, reviews are managed manually. **View Google Maps** opens the listing. **Write a review** uses the link supplied by the business owner. Google may ask visitors to sign in.
 
 For optional live reviews enable Places API (New) in your Google Cloud project, configure billing, restrict the key to the server and API, and set quotas. Add `GOOGLE_PLACES_KEY` in the server environment and restart. The Place ID derived from the supplied link is prefilled in Settings. You can override it using `GOOGLE_PLACE_ID`. Check the first response against your listing. See [Place Details](https://developers.google.com/maps/documentation/places/web-service/place-details) and [attribution rules](https://developers.google.com/maps/documentation/places/web-service/policies).
 
-The reviews panel fetches Google’s selection when configured. It shows author and source links, and does not store API responses in MongoDB. If the request fails, the editable excerpt remains available. Requests can incur Google charges. Manual entries and the live selection are not combined.
+The reviews panel fetches Google’s selection when configured. It shows author and source links, and does not store API responses in MongoDB. If the request fails, the saved selection remains available. Requests can incur Google charges. Manual entries and the live selection are not combined.
 
 ## Alternative production setup on a standalone server
 

@@ -1,3 +1,4 @@
+import { googleSnapshot as reviews } from './reviewSnapshot.js'
 import { localPosts } from './localPosts.js'
 import { blogs } from './starterPosts.js'
 import mongoose from 'mongoose'
@@ -120,20 +121,54 @@ const settings = [
       'CrafWeb Solutions builds websites, booking systems and custom software in Srinagar Garhwal, Uttarakhand. Learn MERN, AI, machine learning and data science locally.',
   },
 ]
-// Short excerpt from the public listing, checked on 21 Dec 2026. Editable after installation.
-const reviews = [
-  {
-    name: 'Divine Kalptaru',
-    rating: '5',
-    text: 'As a yoga instructor at Divine Kalptaru, I had a wonderful experience working with CrafWeb Solutions for our website development.',
-    date: '2026-12-21',
-    status: 'Published',
-    source: settings[0].maps,
-  },
-]
+const reviewId = (index) =>
+  new mongoose.Types.ObjectId((301 + index).toString(16).padStart(24, '0'))
+
+async function installReviews(init) {
+  // Update only the untouched starter excerpt. Never resurrect an unpublished
+  // or deleted review, or overwrite a review that an editor has changed.
+  await models.reviews.updateOne(
+    {
+      _id: reviewId(0),
+      name: reviews[0].name,
+      text: 'As a yoga instructor at Divine Kalptaru, I had a wonderful experience working with CrafWeb Solutions for our website development.',
+      source: settings[0].maps,
+      rating: '5',
+      date: '2026-12-21',
+      status: 'Published',
+    },
+    {
+      $set: { text: reviews[0].text, source: reviews[0].source },
+      $inc: { __v: 1 },
+    },
+  )
+  for (const [index, row] of reviews.entries()) {
+    if (!index || (await models.reviews.exists({ source: row.source })))
+      continue
+    await models.reviews.updateOne(
+      { _id: reviewId(index) },
+      {
+        $setOnInsert: { ...row, createdAt: new Date(), updatedAt: new Date() },
+      },
+      { upsert: true, timestamps: false },
+    )
+  }
+  await init.updateOne(
+    { _id: 'google-reviews-dec23-v1' },
+    { $setOnInsert: { installed: new Date() } },
+    { upsert: true },
+  )
+}
+
 export async function seed() {
   const init = mongoose.connection.collection('installations')
-  if (await init.findOne({ _id: 'local-guides-v1' })) return
+  if (await init.findOne({ _id: 'google-reviews-dec23-v1' })) return
+  if (!(await init.findOne({ _id: 'local-guides-v1' })))
+    await installGuides(init)
+  await installReviews(init)
+}
+
+async function installGuides(init) {
   if (!(await init.findOne({ _id: 'v2' }))) await seedOriginal(init)
   for (const post of localPosts) {
     const now = new Date()
@@ -182,7 +217,7 @@ async function seedOriginal(init) {
               .padStart(24, '0'),
           ),
         },
-        { $setOnInsert: row },
+        { $setOnInsert: { ...row } },
         { upsert: true },
       )
     }

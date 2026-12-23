@@ -1,3 +1,4 @@
+import { publishedReviews } from './reviews.js'
 import { serviceGuides, courseGuides, caseStudies } from './localGuides.js'
 import { models as m } from '../models/index.js'
 import { pages, services } from '../../shared/catalog.js'
@@ -63,10 +64,7 @@ export async function getPage(path) {
   if (['/', '/blog'].includes(path))
     add('blogs', blogs().limit(path === '/' ? 3 : 0))
   if (['/', '/reviews'].includes(path))
-    add(
-      'reviews',
-      m.reviews.find(pub).select(safe).sort({ date: -1 }).limit(12).lean(),
-    )
+    add('reviewData', publishedReviews())
   if (path === '/about') add('team', m.team.find(pub).select(safe).lean())
   if (path === '/careers')
     add(

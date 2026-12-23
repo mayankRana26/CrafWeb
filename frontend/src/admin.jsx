@@ -429,7 +429,7 @@ function App() {
                   : module === 'settings'
                     ? 'Contact details, Google Maps and homepage SEO'
                     : module === 'reviews'
-                      ? 'Google Maps excerpts and attribution'
+                      ? 'Original Google reviews and source links'
                       : module === 'blogs'
                         ? 'Manage drafts, published articles and SEO'
                         : 'Manage ' + meta.label.toLowerCase()}

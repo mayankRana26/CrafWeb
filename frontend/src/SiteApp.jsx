@@ -1,3 +1,4 @@
+import { Reviews } from './Reviews.jsx'
 import { LocalGuide, AcademyVisit } from './LocalGuide.jsx'
 import { ArrowUpRight, Check, Download } from 'lucide-react'
 import { Header, Footer } from './Nav.jsx'
@@ -8,7 +9,6 @@ import {
   Services,
   ServiceCart,
   Academy,
-  Reviews,
 } from './Showcase.jsx'
 import { Blog, Article } from './Blog.jsx'
 function Course({ course: c }) {

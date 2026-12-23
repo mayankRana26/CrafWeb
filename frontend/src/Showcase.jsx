@@ -19,12 +19,10 @@ import {
   Network,
   CodeXml,
   MapPin,
-  Star,
   Layers,
 } from 'lucide-react'
 import { ShoppingCart, Megaphone, Check, Phone } from 'lucide-react'
 import { services } from '../../shared/catalog.js'
-import { api } from './api.js'
 const productIcons = [Waypoints, MountainSnow, Hotel, Flower2, PackageOpen]
 const serviceIcons = [
   Globe2,
@@ -480,82 +478,6 @@ export function Academy({ courses, home = false }) {
         </div>
         {!courses.length && <p>Contact us for the next batch.</p>}
       </div>
-    </section>
-  )
-}
-export function Reviews({ s, reviews, liveReviews, home = false }) {
-  const [data, set] = useState({ items: reviews })
-  useEffect(() => {
-    if (liveReviews)
-      api('google-reviews')
-        .then(set)
-        .catch(() => {})
-  }, [liveReviews])
-  if (!data.items.length && home) return null
-  return (
-    <section className="wrap blockspace reviews">
-      {home ? (
-        <SectionHeading
-          tag="Google reviews"
-          title="In our clients’ words"
-          link="/reviews"
-          label="All reviews"
-        />
-      ) : (
-        <>
-          <div className="eyebrow">Client feedback</div>
-          <h1>
-            Google reviews<span>.</span>
-          </h1>
-        </>
-      )}
-      <div className="reviewgrid">
-        {data.items.slice(0, home ? 3 : undefined).map((r, i) => (
-          <figure className="panel review" key={i}>
-            <div className="between">
-              <div className="stars" aria-label={r.rating + ' out of 5 stars'}>
-                {Array.from({ length: Number(r.rating) }, (_, i) => (
-                  <Star size={18} fill="currentColor" key={i} />
-                ))}
-              </div>
-              <a className="mapbrand" href={r.source}>
-                Google Maps
-              </a>
-            </div>
-            <blockquote>“{r.text}”</blockquote>
-            <figcaption className="between">
-              <a className="row" href={r.profile || r.source}>
-                {r.photo && <img alt="" width={36} height={36} src={r.photo} />}
-                {r.name}
-              </a>
-              <a className="textlink" href={r.source}>
-                {data.live ? 'View on Google' : 'Review excerpt'}{' '}
-                <ArrowUpRight size={16} />
-              </a>
-            </figcaption>
-          </figure>
-        ))}
-      </div>
-      {data.live && (
-        <p>
-          Google Maps · Sorted by relevance{' '}
-          {data.attributions.map((a, i) => (
-            <a key={i} href={a.providerUri}>
-              {a.provider}
-            </a>
-          ))}
-        </p>
-      )}
-      {!home && (
-        <div className="row mt-8">
-          <a href={s.maps} className="btn outline">
-            View Google Maps <ArrowUpRight size={16} />
-          </a>
-          <a href={s.reviewLink || s.maps} className="btn">
-            Write a review <ArrowUpRight size={16} />
-          </a>
-        </div>
-      )}
     </section>
   )
 }

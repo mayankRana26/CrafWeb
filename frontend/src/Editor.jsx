@@ -199,7 +199,7 @@ export function Editor({ module: k, record: r, close, done, onError }) {
         <div className="fields">
           {k === 'reviews' && (
             <p className="wide">
-              Use an attributed excerpt from the original listing. When live
+              Keep the original wording, author, rating and direct link. When live
               Google reviews are enabled, these entries serve as the fallback.
             </p>
           )}

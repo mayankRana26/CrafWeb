@@ -99,6 +99,101 @@ test('SEO, published pages, listing, internal product enquiries and course broch
   assert.match(xml, /academy\/data-science/)
   assert.doesNotMatch(xml, /admin/)
 })
+test('Review migration upgrades the exact old excerpt once and preserves editorial changes', async () => {
+  const installs = mongoose.connection.collection('installations')
+  const marker = { _id: 'google-reviews-dec23-v1' }
+  const divine = await models.reviews
+    .findOne({ name: 'Divine Kalptaru' })
+    .lean()
+  const legacy = divine.text.split(' They understood')[0]
+  const initial = await models.reviews.find().lean()
+  assert.equal(initial.length, 3)
+  await models.reviews.deleteMany({ name: { $ne: divine.name } })
+  await models.reviews.updateOne(
+    { _id: divine._id },
+    {
+      $set: {
+        text: legacy,
+        source: 'https://www.google.com/maps?cid=3009223897930881638',
+      },
+    },
+  )
+  await installs.deleteOne(marker)
+  await seed()
+  await seed()
+  const { body } = await visit('/api/google-reviews').expect(200)
+  assert.equal(body.count, 3)
+  assert.equal(body.rating, 5)
+  assert.equal(body.checked, '2026-12-23')
+  assert.deepEqual(
+    body.items.map((r) => r.name),
+    ['Kridha tour and travels', 'Mahii', 'Divine Kalptaru'],
+  )
+  assert.equal(body.items[2].text, divine.text)
+  assert.equal(new Set(body.items.map((r) => r.source)).size, 3)
+  for (const path of ['/', '/reviews']) {
+    const html = (await visit(path).expect(200)).text.split('</main>')[0]
+    for (const r of body.items) {
+      assert.ok(html.includes(r.text))
+      assert.ok(html.includes('cite="' + r.source + '"'))
+    }
+    assert.ok(!html.includes('Review excerpt'))
+  }
+  await models.reviews.updateOne(
+    { _id: divine._id },
+    { $set: { text: 'Editor change', status: 'Draft' } },
+  )
+  await installs.deleteOne(marker)
+  await seed()
+  const edited = await models.reviews.findById(divine._id).lean()
+  assert.equal(edited.text, 'Editor change')
+  const reduced = (await visit('/api/google-reviews').expect(200)).body
+  assert.equal(reduced.items.length, 2)
+  assert.equal(reduced.rating, undefined)
+  assert.ok(!(await visit('/reviews')).text.includes('Editor change'))
+  await models.reviews.updateOne(
+    { _id: divine._id },
+    { $set: { text: divine.text, status: 'Published' } },
+  )
+})
+
+test('Places returns original language, attribution, source and actual aggregate', async (t) => {
+  const { googleReviews } = await import('../backend/services/reviews.js')
+  const key = process.env.GOOGLE_PLACES_KEY
+  t.after(() => {
+    if (key === undefined) delete process.env.GOOGLE_PLACES_KEY
+    else process.env.GOOGLE_PLACES_KEY = key
+  })
+  process.env.GOOGLE_PLACES_KEY = 'mock'
+  t.mock.method(globalThis, 'fetch', async () =>
+    Response.json({
+      rating: 4.3,
+      userRatingCount: 15,
+      reviews: [
+        {
+          text: { text: 'Translation' },
+          originalText: { languageCode: 'hi', text: 'बहुत अच्छा काम 👏' },
+          rating: 4,
+          authorAttribution: {
+            displayName: 'Test author',
+            uri: 'https://maps.google.com/',
+          },
+          googleMapsUri: 'https://maps.google.com/review',
+        },
+      ],
+    }),
+  )
+  const d = await googleReviews({ placeId: 'test' })
+  assert.equal(d.live, true)
+  assert.equal(d.rating, 4.3)
+  assert.equal(d.count, 15)
+  assert.equal(d.items[0].text, 'बहुत अच्छा काम 👏')
+  assert.equal(d.items[0].language, 'hi')
+  assert.equal(d.items[0].source, 'https://maps.google.com/review')
+  assert.equal(d.items[0].profile, 'https://maps.google.com/')
+  assert.equal(await models.reviews.countDocuments({ name: 'Test author' }), 0)
+})
+
 test('Local guides render in HTML, use published records and preserve editorial controls', async () => {
   const { services } = await import('../shared/catalog.js')
   const { localPosts } = await import('../backend/services/localPosts.js')

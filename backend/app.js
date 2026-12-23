@@ -74,7 +74,7 @@ app.use('/api/forms', forms)
 app.use(media)
 app.post('/api/admin/preview', protect, (req, res) =>
   res.json({
-    html: articleHTML(String(req.body.content || '').slice(0, 60000)),
+    html: articleHTML(String(req.body.content || '').slice(0, 60000),req.body.format),
   }),
 )
 app.use('/api/admin', admin)
@@ -112,7 +112,7 @@ function documentShell(meta, bundle, body = '', data = {}) {
     (bundle === 'site'
       ? '<script async src="https://www.googletagmanager.com/gtag/js?id=G-NN3KLE81C1"></script><script src="/ga.js"></script>'
       : '') +
-    (bundle === 'site' ? '<script type="module" src="/' : '<script defer src="/') +
+    '<script type="module" src="/' +
     bundle +
     '.js"></script></body></html>'
   )

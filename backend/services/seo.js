@@ -109,6 +109,8 @@ export function head(d, base) {
     graph.push({
       '@type': 'BlogPosting',
       headline: post.title,
+      keywords:post.tags || undefined,
+      abstract:post.answer || undefined,
       description: desc,
       inLanguage: post.language || 'en-IN',
       author:

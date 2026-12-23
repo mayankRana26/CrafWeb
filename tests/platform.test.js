@@ -398,6 +398,86 @@ test('Remaining modules support full edits, deletion, and published-only public 
     assert.equal(await models[k].countDocuments({ _id: r._id }), 0)
   }
 })
+test('Cloudinary uploads use backend settings and fail closed on errors', async () => {
+  const { storeImage } = await import('../backend/services/cloudinary.js')
+  const data = Buffer.from('sample')
+  const secure_url =
+    'https://res.cloudinary.com/demo/image/upload/v42/CrafWeb/uploads/image.webp'
+  const signed = { CLOUDINARY_URL: 'cloudinary://key:test-secret@demo' }
+  const preset = {
+    CLOUDINARY_CLOUD_NAME: 'demo',
+    CLOUDINARY_UPLOAD_PRESET: 'test',
+  }
+  assert.equal(await storeImage(data, {}), null)
+  for (const env of [signed, preset]) {
+    const result = await storeImage(
+      data,
+      env,
+      async (url, { body, method }) => {
+        assert.equal(url, 'https://api.cloudinary.com/v1_1/demo/image/upload')
+        assert.equal(method, 'POST')
+        assert.equal(body.get('file').type, 'image/webp')
+        assert.ok(!Array.from(body.values()).includes('test-secret'))
+        if (env === signed) {
+          assert.equal(body.get('overwrite'), 'false')
+          assert.match(body.get('signature'), /^[a-f0-9]{64}$/)
+        } else {
+          assert.equal(body.get('upload_preset'), 'test')
+          assert.ok(!body.has('api_key'))
+        }
+        return Response.json({ secure_url })
+      },
+    )
+    assert.equal(result, secure_url)
+  }
+  await assert.rejects(
+    storeImage(data, preset, async () => new Response('', { status: 401 })),
+    { status: 502 },
+  )
+  await assert.rejects(
+    storeImage(data, signed, async () =>
+      Response.json({ secure_url: 'https://example.org/bad' }),
+    ),
+    { status: 502 },
+  )
+  await assert.rejects(storeImage(data, { CLOUDINARY_CLOUD_NAME: 'demo' }), {
+    status: 502,
+  })
+})
+
+test('Rich drafts can be empty and publish only safe article content', async () => {
+  const values = {
+    title: 'Rich post',
+    slug: 'rich-post',
+    category: 'News',
+    author: 'Studio',
+    summary: 'A new post',
+    format: 'rich',
+    content: '<p></p>',
+    status: 'Draft',
+    pinned: true,
+  }
+  const { body } = await admin('blogs', values).expect(201)
+  const path = 'blogs/' + body._id
+  await change(path, { status: 'Published' }).expect(400)
+  await visit('/blog/rich-post').expect(404)
+  const image = 'https://res.cloudinary.com/demo/image/upload/v42/test.webp'
+  const content =
+    '<h2>Lesson</h2><img src="' +
+    image +
+    '" onerror="badCode()"><img src="https://example.org/tracker.png"><script>badCode()</script>'
+  const published = await change(path, {
+    status: 'Published',
+    pinned: false,
+    content,
+  }).expect(200)
+  assert.equal(published.body.pinned, undefined)
+  const page = await visit('/blog/rich-post').expect(200)
+  assert.ok(page.text.includes(image))
+  assert.doesNotMatch(page.text, /tracker\.png|badCode/)
+  await remove(path).expect(200)
+})
+
 test('Logout removes access', async () => {
   await write('auth/logout', {}).expect(200)
   await agent.get('/api/admin/overview').expect(401)

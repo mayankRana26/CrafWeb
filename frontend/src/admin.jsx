@@ -35,6 +35,8 @@ import { api } from './api.js'
 import { Logo } from './Nav.jsx'
 import { Overview, Status, money } from './Overview.jsx'
 import { Editor } from './Editor.jsx'
+import {lazy,Suspense} from 'react'
+const BlogEditor=lazy(()=>import('./BlogEditor.jsx'))
 const icons = {
   leads: Contact,
   clients: Users,
@@ -464,7 +466,9 @@ function App() {
           )}
         </div>
       </main>
-      {editor && (
+      {editor?.module==='blogs' ? <Suspense fallback={<div className="toast">Opening editor…</div>}>
+        <BlogEditor record={editor.record} close={()=>editRecord(null)} done={done} onError={onError}/>
+      </Suspense> : editor && (
         <Editor
           {...editor}
           close={() => editRecord(null)}

@@ -7,7 +7,7 @@ export function model(key, label) {
   }
   for (const [prop, f] of Object.entries(resources[key].fields)) {
     fields[prop] = {
-      type: f.type === 'number' ? Number : String,
+      type: f.type === 'number' ? Number : f.type === 'checkbox' ? Boolean : f.type==='faqs' ? [{_id:false,question:String,answer:String}] : String,
       required: f.required,
       ...(f.options ? { enum: f.options } : {}),
       unique: prop === 'slug',

@@ -34,10 +34,11 @@ const date = (d) =>
 export function Blog({ blogs, home = false, related = false }) {
   const [term, search] = useState(''),
     [category, set] = useState('')
+  const [trending,onlyTrending]=useState(false)
   const visible = blogs.filter(
     (b) =>
-      (!category || b.category === category) &&
-      [b.title, b.summary, b.author]
+      (!trending || b.trending) && (!category || b.category === category) &&
+      [b.title, b.summary, b.author,b.tags,b.category]
         .join(' ')
         .toLowerCase()
         .includes(term.toLowerCase()),
@@ -60,6 +61,7 @@ export function Blog({ blogs, home = false, related = false }) {
           </h1>
           {blogs.length > 0 && (
             <div className="row filters">
+             {blogs.some(b=>b.trending)&&<button className="btn" aria-pressed={trending} onClick={()=>onlyTrending(!trending)}>{trending?'Show all':'Trending'}</button>}
               <label>
                 <Search size={19} />
                 <input
@@ -86,12 +88,12 @@ export function Blog({ blogs, home = false, related = false }) {
         {visible.map((b) => (
           <a key={b._id} className="panel card" href={'/blog/' + b.slug}>
             {b.image ? (
-              <img className="cover" src={b.image} alt="" />
+              <img className="cover" src={b.image} alt={b.imageAlt || ""} />
             ) : (
               <PostArt category={b.category} />
             )}
             <div className="smallcaps">
-              {b.category} · {date(b.publishedAt)}
+              {b.pinned && "Pinned · "}{b.featured && "Featured · "}{b.trending && "Trending · "}{b.category} · {date(b.publishedAt)}
             </div>
             <h3 lang={b.language}>{b.title}</h3>
             <p lang={b.language}>{b.summary}</p>
@@ -125,12 +127,15 @@ export function Article({ post: b, blogs }) {
         <p lang={b.language} className="intro">
           {b.summary}
         </p>
-        {b.image && <img className="cover" src={b.image} alt="" />}
+        {b.image && <img className="cover" src={b.image} alt={b.imageAlt || ""} />}
+        {b.answer && <div className="post-answer"><strong>Quick answer</strong><p>{b.answer}</p></div>}
         <div
           lang={b.language}
           className="prose"
           dangerouslySetInnerHTML={{ __html: b.html }}
         />
+        {b.faqs?.length>0 && <section className="faqs post-questions"><h2>Frequently asked questions</h2>{b.faqs.map((f,i)=><details key={i}><summary>{f.question}</summary><p>{f.answer}</p></details>)}</section>}
+        {b.tags && <div className="tagrow">{b.tags.split(',').map(t=>t.trim()).filter(Boolean).map((tag,i)=><span key={i}>{tag}</span>)}</div>}
       </article>
       <Blog blogs={blogs} related />
     </>

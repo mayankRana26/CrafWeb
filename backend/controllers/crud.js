@@ -1,3 +1,4 @@
+import {articleHTML} from '../services/content.js'
 import { validate, validId, fail } from '../services/validation.js'
 export function handlers(key, Model) {
   async function load(req) {
@@ -18,6 +19,15 @@ export function handlers(key, Model) {
             .filter((k) => doc[k] !== values[k])
             .join(', ')
     doc.set(values)
+    // Old articles have no flags. Keep them tied with unflagged posts in the date sort.
+    if (key === 'blogs') {
+      for (const field of ['featured', 'trending', 'pinned'])
+        if (doc[field] === false) doc[field] = undefined
+    }
+    if(key==='blogs' && doc.status==='Published'){
+      const html=articleHTML(doc.content || '',doc.format)
+      if(!html.replace(/<[^>]*>|&nbsp;/g,'').trim()&&!html.includes('<img '))fail(400,'Add article content before publishing.')
+    }
     if (doc.status === 'Published' && !doc.publishedAt)
       doc.publishedAt = new Date()
     doc.history = [

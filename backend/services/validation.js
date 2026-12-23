@@ -9,6 +9,8 @@ export function validId(value) {
   return value
 }
 function field(f) {
+  if(f.type==='checkbox')return z.boolean().optional()
+  if(f.type==='faqs')return z.array(z.strictObject({question:z.string().trim().min(1).max(250),answer:z.string().trim().min(1).max(1500)})).max(12).optional()
   let check = z
     .string()
     .trim()

@@ -1,5 +1,6 @@
 @import 'tailwindcss' source('./');
 @import './crm.css';
+@import './blog-editor.css';
 @font-face {
   font-family: Jakarta;
   src: url(/heading.woff2) format('woff2');
@@ -1376,3 +1377,10 @@ main h1[lang='hi'] { font-size: clamp(32px, 4.2vw, 58px); line-height: 1.4; }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .card:hover { transform: translateY(-5px); }
 }
+.prose img { display:block; width:auto; height:auto; max-width:100%; margin:1.4em auto; border-radius:14px; }
+.prose mark { background:#fff0a8; color:#302713; border-radius:3px; }
+.post-answer { border-inline-start:3px solid var(--pop); margin:1.4em 0; padding:14px 24px; background:var(--card); }
+.post-answer p,.post-questions p { white-space:pre-line; }
+.post-questions { margin-block:44px; }
+.post-questions h2 { font-size:clamp(26px,3vw,38px); }
+.reading > .cover {height:auto; aspect-ratio:auto; max-height:none;}

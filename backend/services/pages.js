@@ -10,8 +10,8 @@ const courses = () => m.courses.find(pub).select(safe).sort({ _id: 1 }).lean()
 const blogs = () =>
   m.blogs
     .find(pub)
-    .select(safe + ' -content')
-    .sort({ publishedAt: -1 })
+    .select(safe + ' -content -faqs -answer')
+    .sort({ pinned: -1, featured: -1, publishedAt: -1 })
     .lean()
 export async function getPage(path) {
   const s = await m.settings.findOne().select(safe).lean()
@@ -33,17 +33,17 @@ export async function getPage(path) {
       if (post) {
         result.post = {
           ...post,
-          html: articleHTML(post.content),
+          html: articleHTML(post.content,post.format),
           minutes: Math.max(
             1,
-            Math.ceil(post.content.trim().split(/\s+/).length / 210),
+            Math.ceil(post.content.replace(/<[^>]+>/g,' ').trim().split(/\s+/).length / 210),
           ),
         }
         delete result.post.content
         result.blogs = await blogs()
           .where('_id')
           .ne(post._id)
-          .sort({ publishedAt: -1 })
+          .sort({ pinned: -1, featured: -1, publishedAt: -1 })
           .limit(3)
       }
     }

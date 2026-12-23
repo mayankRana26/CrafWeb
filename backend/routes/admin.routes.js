@@ -1,4 +1,5 @@
 import { Router } from 'express'
+import Blog from '../models/blog.model.js'
 import { protect } from '../controllers/auth.controller.js'
 import { overview } from '../controllers/overview.controller.js'
 import leads from './lead.routes.js'
@@ -25,6 +26,7 @@ router.use('/payments', payments)
 router.use('/admissions', admissions)
 router.use('/students', students)
 router.use('/courses', courses)
+router.get('/blog-options', async (req,res)=>{const [authors,categories]=await Promise.all([Blog.distinct('author'),Blog.distinct('category')]);res.json({authors,categories})})
 router.use('/blogs', blogs)
 router.use('/jobs', jobs)
 router.use('/applications', applications)

@@ -1,4 +1,5 @@
 import sharp from 'sharp'
+import {storeImage} from '../services/cloudinary.js'
 import Media from '../models/media.model.js'
 import { validId, fail } from '../services/validation.js'
 export async function upload(req, res) {
@@ -13,6 +14,8 @@ export async function upload(req, res) {
   } catch {
     fail(400, 'Choose a valid PNG, JPEG or WebP under 4 MB.')
   }
+  const url=await storeImage(data)
+  if(url) return res.status(201).json({url})
   const file = await Media.create({ data })
   res.status(201).json({ url: '/media/' + file.id })
 }

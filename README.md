@@ -55,8 +55,8 @@ The initial import runs once per database, including when you create your admin.
 ### Publish an article
 
 1. Open **Blog posts → New post**. Type a title. The initial slug fills automatically for English titles. For Hindi titles, enter a short lowercase English slug such as `coding-in-srinagar`.
-2. Fill the summary, author and category. Add an optional cover using an HTTPS URL or upload a JPEG, WebP or PNG of up to 4 MB. Uploads are converted to WebP and saved in MongoDB. Only upload public assets. File URLs are publicly accessible.
-3. Write in Markdown or select text and use the formatting toolbar. Preview the article body. Choose Draft or Published and click **Save changes**. The public page updates on the next request. Changing a published slug changes the URL, so keep existing slugs stable.
+2. Fill the summary, author and category. Add an optional cover using an HTTPS URL or upload a JPEG, WebP or PNG of up to 4 MB. Uploads are converted to WebP and sent to Cloudinary when configured. With no Cloudinary configuration, the app uses MongoDB. Existing media URLs continue to work. Uploads are public even before you publish the draft.
+3. Use the formatting toolbar to insert headings, lists, tables and inline images. The Post tab controls placement, tags and cover details. Review the SEO preview and optionally supply a short answer and FAQs. Preview the article, then choose **Save draft** or **Publish**. The public page updates on the next request. Changing a published slug changes the URL, so keep existing slugs stable.
 4. Use Edit to change or delete a post. Three starter articles are included about hotel enquiries, a MERN booking project and choosing an AI or data course. Check the article links if you change course slugs.
 
 ### Google reviews

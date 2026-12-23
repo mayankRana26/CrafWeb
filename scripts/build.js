@@ -42,6 +42,7 @@ await build({
 await build({
   ...config,
   entryPoints: ['frontend/src/admin.jsx'],
+  format:'esm',splitting:true,chunkNames:'assets/admin-[name]-[hash]',
   outdir: 'dist/public',
   minify: true,
 })
